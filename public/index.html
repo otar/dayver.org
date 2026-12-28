@@ -31,6 +31,14 @@
 <li><b>3</b> <span><span class="sr">is </span>change 3 of that day</span></li>
 </ul>
 <p class="lead">DayVer has three numbers: year, day, and count. It works with SemVer tools, it sorts correctly, and nobody needs a meeting about 0.2.0.</p>
+<div class="format">
+<p>The format, in <a href="https://calver.org">CalVer</a> terms: <code>YY.<em>M0D</em>.MICRO</code></p>
+<ul>
+<li><code>YY</code> <span>is the last two digits of the year. 2026 is 26.</span></li>
+<li><code>M0D</code> <span>is the month and the day together. The day always has two digits: 28 December is 1228, and 5 January is 105.</span></li>
+<li><code>MICRO</code> <span>is the count of code changes on that day. The first change is 1, the second is 2, and the next day starts at 1 again.</span></li>
+</ul>
+</div>
 </header>
 
 <section id="why">

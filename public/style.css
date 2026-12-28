@@ -19,6 +19,7 @@
   --line: #dcdee2;
   --code: #f4f5f6;
   --red: #c4122f;
+  --tint: #fcedef;
   --mono: "Commit Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 
@@ -157,6 +158,59 @@ a:hover {
 .lead {
   font-size: 1.3125rem;
   line-height: 1.5;
+}
+
+/* The CalVer format, highlighted below the first sentence. */
+.format {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  border-radius: 4px;
+  background: var(--tint);
+}
+
+.format p {
+  margin-bottom: 1.25rem;
+}
+
+.format p code {
+  display: block;
+  margin-top: 0.35rem;
+  padding: 0;
+  background: none;
+  font-size: clamp(1.75rem, 8vw, 2.75rem);
+  line-height: 1.2;
+}
+
+.format em {
+  color: var(--red);
+  font-style: normal;
+}
+
+.format ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.format li {
+  display: grid;
+  grid-template-columns: 4.25rem 1fr;
+  padding-left: 0;
+}
+
+.format li:last-child {
+  margin-bottom: 0;
+}
+
+.format li code {
+  justify-self: start;
+  padding: 0;
+  background: none;
+  line-height: inherit;
+}
+
+.format li:nth-child(2) code {
+  color: var(--red);
 }
 
 ol,
