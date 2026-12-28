@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DayVer: a version with a birthday</title>
-<meta name="description" content="DayVer is a simple way to number app versions: year, day, count. 26.1228.3 is change 3 of 28 December 2026. It works with npm and Cargo.">
+<meta name="description" content="DayVer is a simple way to number app versions: year, day, count. 26.1228.3 is change 3 of 28 December 2026. It works with SemVer tools.">
 <meta name="author" content="Otar Chekurishvili">
 <link rel="canonical" href="https://dayver.org/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dayver.org/">
 <meta property="og:title" content="DayVer: a version with a birthday">
-<meta property="og:description" content="DayVer is a simple way to number app versions: year, day, count. 26.1228.3 is change 3 of 28 December 2026. It works with npm and Cargo.">
+<meta property="og:description" content="DayVer is a simple way to number app versions: year, day, count. 26.1228.3 is change 3 of 28 December 2026. It works with SemVer tools.">
 <meta property="og:image" content="https://dayver.org/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -30,19 +30,18 @@
 <li><b>1228</b> <span><span class="sr">is </span>the day, 28 December</span></li>
 <li><b>3</b> <span><span class="sr">is </span>change 3 of that day</span></li>
 </ul>
-<p class="lead">DayVer has three numbers: year, day, and count. It works with npm and Cargo, it sorts correctly, and nobody needs a meeting about 0.2.0.</p>
+<p class="lead">DayVer has three numbers: year, day, and count. It works with SemVer tools, it sorts correctly, and nobody needs a meeting about 0.2.0.</p>
 </header>
 
 <section id="why">
 <h2>Why</h2>
 <p>We release our app many times a day. Its version was 0.1.13, and that number did not tell us how old the app was. We also did not know when to change it to 0.2.0.</p>
 <p>SemVer tells you if a new version can break your code. It does this well, but it is made for software with a public API. Our app has no public API. It has users, like most apps and websites.</p>
-<p>So we tried the date. Our app can change three times in one day, so we also needed a count: 2026.12.28.3. But this version has four numbers, and SemVer tools accept only three. Cargo gives an error. npm 10.9.9 tries to help:</p>
-<div class="code"><pre tabindex="0"><code><span class="prompt">$ </span><b>npm version 2026.12.28.3</b>
-v2026.12.2-8.3
+<p>So we tried the date. Our app can change three times in one day, so we also needed a count: 2026.12.28.3. But this version has four numbers, and SemVer tools accept only three. Some tools give an error. Others try to help and change the version:</p>
+<div class="code"><pre tabindex="0"><code>2026.12.28.3  -&gt;  2026.12.2-8.3
 </code></pre></div>
-<p>npm changed the version and did not show a warning. Now it means &quot;a test version from 2 December&quot;.</p>
-<p>A zero at the start of a number is also a problem. Cargo does not accept 2026.01.05, and npm changes it to 2026.1.5. You can write the full date as one number, 20261228, but it is too big for some tools. In a Chrome extension, the largest number is 65535.</p>
+<p>You do not get a warning, and now the version means &quot;a test version from 2 December&quot;.</p>
+<p>A zero at the start of a number is also a problem. Some tools do not accept 2026.01.05, and others change it to 2026.1.5. You can write the full date as one number, 20261228, but it is too big for some tools. In a Chrome extension, the largest number is 65535.</p>
 <p>So we put the month and the day together in one number. 28 December is 1228, and 5 January is 105. Now there is a place for the count, and the versions sort correctly:</p>
 <div class="code"><pre tabindex="0"><code>26.1228.3 &lt; 26.1228.10 &lt; 26.1231.5 &lt; 27.101.1
 </code></pre></div>
@@ -145,7 +144,7 @@ jobs:
 <th scope="col">Example</th>
 <th scope="col">What it tells you</th>
 <th scope="col">Who chooses the number</th>
-<th scope="col">Works in npm and Cargo</th>
+<th scope="col">Works in SemVer tools</th>
 </tr>
 </thead>
 <tbody><tr>
@@ -153,28 +152,28 @@ jobs:
 <td data-label="Example">1.4.2</td>
 <td data-label="What it tells you">If the public API has a breaking change, a new feature, or a fix</td>
 <td data-label="Who chooses the number">You, for each release</td>
-<td data-label="Works in npm and Cargo">Yes</td>
+<td data-label="Works in SemVer tools">Yes</td>
 </tr>
 <tr>
 <th scope="row"><a href="https://calver.org">CalVer</a></th>
 <td data-label="Example">26.04 (Ubuntu)</td>
 <td data-label="What it tells you">A part of the date. Each project chooses which part</td>
 <td data-label="Who chooses the number">The calendar, in the format that your project chose</td>
-<td data-label="Works in npm and Cargo">Some formats. 26.4.0 works, 26.04 does not</td>
+<td data-label="Works in SemVer tools">Some formats. 26.4.0 works, 26.04 does not</td>
 </tr>
 <tr>
 <th scope="row"><a href="https://chronver.org">ChronVer</a></th>
 <td data-label="Example">2026.12.28.3</td>
 <td data-label="What it tells you">The full date and the number of the change on that day. You can add <code>-break</code> for a breaking change</td>
 <td data-label="Who chooses the number">The calendar, and a count from you or a tool</td>
-<td data-label="Works in npm and Cargo">No. It has four numbers, and some months start with a zero</td>
+<td data-label="Works in SemVer tools">No. It has four numbers, and some months start with a zero</td>
 </tr>
 <tr>
 <th scope="row"><strong>DayVer</strong></th>
 <td data-label="Example">26.1228.3</td>
 <td data-label="What it tells you">The day and the number of the change on that day</td>
 <td data-label="Who chooses the number">The calendar and your Git history</td>
-<td data-label="Works in npm and Cargo">Yes</td>
+<td data-label="Works in SemVer tools">Yes</td>
 </tr>
 </tbody></table>
 </section>
@@ -183,7 +182,7 @@ jobs:
 <h2>When not to use DayVer</h2>
 <ul>
 <li><strong>You make a library with a public API.</strong> Use SemVer. Your users need to know if a new version can break their code, and DayVer does not tell them.</li>
-<li><strong>Your users need version ranges.</strong> DayVer looks like SemVer, but the numbers have a different meaning. For example, <code>^26.1228.1</code> accepts 26.1231.5 but not 27.101.1. For npm and Cargo, every new year looks like a breaking change.</li>
+<li><strong>Your users need version ranges.</strong> DayVer looks like SemVer, but the numbers have a different meaning. For example, <code>^26.1228.1</code> accepts 26.1231.5 but not 27.101.1. For a package manager, every new year looks like a breaking change.</li>
 <li><strong>You support old versions.</strong> DayVer works with one main branch. If you fix an old version today, it gets today&#39;s date and looks new. It can even get the same version as <code>main</code>.</li>
 <li><strong>You make a Windows MSI installer.</strong> The second number can be <a href="https://learn.microsoft.com/en-us/windows/win32/msi/productversion">255 at most</a>, and 1228 is too big.</li>
 </ul>
