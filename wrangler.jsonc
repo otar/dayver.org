@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "dayver-org",
   "compatibility_date": "2026-12-28",
-  "assets": { "directory": "./public" },
+  "build": { "command": "sh build.sh", "watch_dir": "public" },
+  "assets": { "directory": "./dist" },
   "routes": [{ "pattern": "dayver.org", "custom_domain": true }]
 }
