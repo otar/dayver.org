@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DayVer: a version with a birthday</title>
+<meta name="description" content="DayVer is a versioning scheme for apps: year, day, count. 26.1228.3 is change 3 of 28 December 2026. Valid in npm and Cargo.">
+<link rel="canonical" href="https://dayver.org/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dayver.org/">
+<meta property="og:title" content="DayVer: a version with a birthday">
+<meta property="og:description" content="DayVer is a versioning scheme for apps: year, day, count. 26.1228.3 is change 3 of 28 December 2026. Valid in npm and Cargo.">
+<meta property="og:image" content="https://dayver.org/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+<header>
+<h1>Your version number should know what day it is</h1>
+<p class="sr">26.1228.3</p>
+<ul class="version">
+<li><b>26</b> <span><span class="sr">is </span>the year, 2026</span></li>
+<li><b>1228</b> <span><span class="sr">is </span>the day, 28 December</span></li>
+<li><b>3</b> <span><span class="sr">is </span>change 3 of that day</span></li>
+</ul>
+<p class="lead">DayVer is year, day, count. npm and Cargo accept it, it sorts correctly, and nobody has to hold a meeting about 0.2.0.</p>
+<p class="links"><a href="#the-rules">Read the rules</a> <span aria-hidden="true">·</span> <a href="#let-git-do-it">Copy the script</a></p>
+</header>
+
+<section id="why">
+<h2>Why</h2>
+<p>We release our app many times a day. Its version was 0.1.13. How old is that? The number couldn&#39;t say. Was it time for 0.2.0? Nobody knew that either.</p>
+<p>SemVer answers &quot;does this break my code?&quot;, and answers it well. But it needs a public API. Our app has users instead, like most apps and websites. For us, SemVer had no answer.</p>
+<p>A date did, almost. The app changed three times in one day, so we needed a date and a count: 2026.12.28.3. That&#39;s four numbers, and SemVer tools accept three. Cargo rejects it. npm 10.9.9 tries to help:</p>
+<div class="code"><pre tabindex="0"><code><span class="prompt">$ </span><b>npm version 2026.12.28.3</b>
+v2026.12.2-8.3
+</code></pre></div>
+<p>No error, no warning. You are now shipping a pre-release of 2 December.</p>
+<p>Leading zeros fail too. Cargo rejects 2026.01.05, and npm changes it to 2026.1.5. Squash the date into 20261228 and you hit size limits: Chrome extensions stop at 65535.</p>
+<p>So we put the month and the day into one number. 28 December is 1228, 5 January is 105, and that leaves room for the count:</p>
+<div class="code"><pre tabindex="0"><code>26.1228.3 &lt; 26.1228.10 &lt; 26.1231.5 &lt; 27.101.1
+</code></pre></div>
+<p>It&#39;s CalVer, and we say so. But CalVer is a family of schemes, and each project designs its own. DayVer is one decision, already made.</p>
+<p>You can also read it aloud. When a bug report says &quot;26.1228.3&quot;, you know which day&#39;s code to look at.</p>
+</section>
+
+<section id="the-rules">
+<h2>The rules</h2>
+<ol>
+<li>A version MUST be three numbers: <code>YEAR.DAY.COUNT</code>.</li>
+<li>YEAR MUST be the last two digits of the year. 2026 is <code>26</code>.</li>
+<li>DAY MUST be month × 100 + day, with no leading zero. 28 December is <code>1228</code>. 5 January is <code>105</code>.</li>
+<li>COUNT MUST start at 1 on each new day and go up with each change. Gaps are allowed.</li>
+<li>The day MUST be the UTC day.</li>
+<li>The same commit MUST always give the same version.</li>
+<li>The version SHOULD be calculated from the Git history, so that no person selects a number.</li>
+<li>You SHOULD keep a changelog. DayVer says when, not what.</li>
+</ol>
+</section>
+
+<section id="let-git-do-it">
+<h2>Let Git do it</h2>
+<p>A Git commit already has a date, so your version is already in your history. Take the UTC date of the latest commit on <code>main</code>, then count the commits that <code>main</code> got on that day. A merged branch counts once, however many commits it holds. So does a squash merge. A rebase merge or a direct push counts once per commit.</p>
+<p>Save this as <code>dayver.sh</code>:</p>
+<div class="code"><button type="button" class="copy" hidden>Copy</button><pre tabindex="0"><code><i>#!/bin/sh</i>
+<i># Print the DayVer version of a commit (default: HEAD).</i>
+set -eu
+commit=${1:-HEAD}
+export TZ=UTC0
+
+if [ &quot;$(git rev-parse --is-shallow-repository)&quot; = true ]; then
+  echo &quot;dayver: shallow clone, fetch the full history first&quot; &gt;&amp;2
+  exit 1
+fi
+
+days=$(git log --first-parent --format=%cd --date=format-local:%Y%m%d &quot;$commit&quot;)
+day=$(printf &#39;%s\n&#39; &quot;$days&quot; | head -n 1)
+count=$(printf &#39;%s\n&#39; &quot;$days&quot; | grep -c &quot;^$day$&quot;)
+
+year=${day%????}
+year=${year#??}
+monthday=${day#????}
+echo &quot;$year.${monthday#0}.$count&quot;
+</code></pre></div>
+<div class="code"><pre tabindex="0"><code><span class="prompt">$ </span><b>sh dayver.sh</b>
+26.1228.3
+</code></pre></div>
+<p>In GitHub Actions, get the full history and run the script before the build:</p>
+<div class="code"><button type="button" class="copy" hidden>Copy</button><pre tabindex="0"><code>on:
+  push:
+    branches: [main]
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 <i># The count needs the full history.</i>
+      - run: echo &quot;VERSION=$(sh dayver.sh)&quot; &gt;&gt; &quot;$GITHUB_ENV&quot;
+      - run: npm version &quot;$VERSION&quot; --no-git-tag-version --allow-same-version
+      <i># Build and deploy here.</i>
+</code></pre></div>
+<p>Run the job again tomorrow and you get the same version, because the date comes from the commit and not from the clock. Two things can spoil that: rewriting the history of <code>main</code>, and pushing a commit that you made yesterday straight on top of today&#39;s.</p>
+</section>
+
+<section id="how-it-compares">
+<h2>How it compares</h2>
+<table>
+<thead>
+<tr>
+<th scope="col">Scheme</th>
+<th scope="col">Example</th>
+<th scope="col">What it tells you</th>
+<th scope="col">Who selects the number</th>
+<th scope="col">Valid in npm and Cargo</th>
+</tr>
+</thead>
+<tbody><tr>
+<th scope="row"><a href="https://semver.org">SemVer</a></th>
+<td data-label="Example">1.4.2</td>
+<td data-label="What it tells you">Whether the public API broke, grew, or got a fix</td>
+<td data-label="Who selects the number">You, by judging each change</td>
+<td data-label="Valid in npm and Cargo">Yes</td>
+</tr>
+<tr>
+<th scope="row"><a href="https://calver.org">CalVer</a></th>
+<td data-label="Example">26.04 (Ubuntu)</td>
+<td data-label="What it tells you">Some part of the date. Which part depends on the project</td>
+<td data-label="Who selects the number">The calendar, plus the scheme that your project designs</td>
+<td data-label="Valid in npm and Cargo">Depends on the scheme: 26.4.0 is valid, 26.04 is not</td>
+</tr>
+<tr>
+<th scope="row"><a href="https://chronver.org">ChronVer</a></th>
+<td data-label="Example">2026.12.28.3</td>
+<td data-label="What it tells you">The full date and the change on that day. A <code>-break</code> suffix can flag a breaking change</td>
+<td data-label="Who selects the number">The calendar, plus a count that you or a tool increments</td>
+<td data-label="Valid in npm and Cargo">No. Four numbers, and months with a leading zero</td>
+</tr>
+<tr>
+<th scope="row"><strong>DayVer</strong></th>
+<td data-label="Example">26.1228.3</td>
+<td data-label="What it tells you">The day and the change on that day</td>
+<td data-label="Who selects the number">The calendar and your Git history</td>
+<td data-label="Valid in npm and Cargo">Yes</td>
+</tr>
+</tbody></table>
+</section>
+
+<section id="when-not-to-use-dayver">
+<h2>When not to use DayVer</h2>
+<ul>
+<li><strong>You publish a library with a public API.</strong> Use SemVer. Your users need to know what breaks, and DayVer won&#39;t tell them.</li>
+<li><strong>You depend on version ranges.</strong> DayVer has the form of SemVer, not its meaning. <code>^26.1228.1</code> accepts 26.1231.5 and refuses 27.101.1, so your users would get a &quot;breaking change&quot; every New Year.</li>
+<li><strong>You maintain several release lines.</strong> DayVer expects one line of history. A fix on an old branch today looks as new as today&#39;s <code>main</code>, and can even get the same number.</li>
+<li><strong>You ship a Windows MSI.</strong> Windows Installer permits <a href="https://learn.microsoft.com/en-us/windows/win32/msi/productversion">a maximum of 255</a> for the second number. 1228 does not fit.</li>
+</ul>
+<p><strong>Careful with tools that pack the version into one number.</strong> A common formula is <code>major * 1000000 + minor * 1000 + patch</code>. With DayVer, it goes down every January:</p>
+<div class="code"><pre tabindex="0"><code>26.1231.5  -&gt;  27231005
+27.101.1   -&gt;  27101001
+</code></pre></div>
+<p>Android <a href="https://developer.android.com/studio/publish/versioning">refuses to install a lower version code</a> over a higher one. Use <code>YYMMDD * 1000 + count</code> instead: 26.1228.3 becomes 261228003. That fits under Google Play&#39;s limit of 2100000000, as long as you stay below 1,000 changes a day. If you don&#39;t, versioning is not your main problem.</p>
+</section>
+
+<section id="questions">
+<h2>Questions</h2>
+<h3>Is this only CalVer?</h3>
+<p>Yes. In CalVer terms it&#39;s YY.M0D.MICRO. CalVer gives you the parts and lets you design a scheme. DayVer is one scheme with a name, so you can write &quot;we use DayVer&quot; and skip the design.</p>
+<h3>What about breaking changes?</h3>
+<p>DayVer doesn&#39;t show them. Write a changelog. If other people&#39;s code depends on yours, use SemVer.</p>
+<h3>Why UTC?</h3>
+<p>Because &quot;today&quot; depends on where you&#39;re sitting. At 8 in the morning on 28 December in Tokyo, it&#39;s still 27 December in UTC. With one clock, your laptop, your CI server, and your colleague abroad all calculate the same version.</p>
+<h3>Can I change from SemVer?</h3>
+<p>Yes. 26 is larger than 0, 1, or 2, so your first DayVer version is newer than everything before it. The exception is a major version of 26 or more. The way back is harder: 3.0.0 is older than 26.1228.3.</p>
+<h3>Why did we jump from 26.1228.3 to 26.1228.6?</h3>
+<p>Two changes landed and didn&#39;t get their own release. Gaps are fine. A larger count is still a later change, and that&#39;s all the count promises.</p>
+<h3>What happens in 2100?</h3>
+<p>The year goes back to 0 and the sorting breaks. We picked two digits because they&#39;re easier to say, and this gives you 73 years to write the migration.</p>
+</section>
+</main>
+<script src="/copy.js" defer></script>
+</body>
+</html>
