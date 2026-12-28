@@ -30,7 +30,7 @@
 <li><b>1228</b> <span><span class="sr">is </span>the day, 28 December</span></li>
 <li><b>3</b> <span><span class="sr">is </span>change 3 of that day</span></li>
 </ul>
-<p class="lead">DayVer has three numbers: year, day, and count. It works with SemVer tools, it sorts correctly, and nobody needs a meeting about 0.2.0.</p>
+<p class="lead">DayVer is an opinionated version format: year, day, and count. It works with SemVer tools, it sorts correctly, and nobody needs a meeting about 0.2.0.</p>
 <div class="format">
 <p>The format, in <a href="https://calver.org">CalVer</a> terms: <code>YY.<em>M0D</em>.MICRO</code></p>
 <ul>
@@ -54,7 +54,7 @@
 <p>So I put the month and the day together in one number. 28 December is 1228, and 5 January is 105. Now there is a place for the count, and the versions sort correctly:</p>
 <div class="code"><pre tabindex="0"><code>26.1228.3 &lt; 26.1228.10 &lt; 26.1231.5 &lt; 27.101.1
 </code></pre></div>
-<p>DayVer is a type of CalVer (calendar versioning). CalVer has many formats, and each project chooses its own. DayVer is only one format, so you have nothing to choose.</p>
+<p>DayVer is a type of CalVer (calendar versioning). CalVer has many formats, and each project chooses its own. DayVer is opinionated: it has one format and a few rules, and the choices are already made for you.</p>
 <p>DayVer is frictionless. You read 26.1228.3, and you already know that it is change 3 of 28 December 2026. You do not have to look for the date in other places. This also helps with bug reports: if a user has a problem in 26.1228.3, you know which day the code is from.</p>
 </section>
 
